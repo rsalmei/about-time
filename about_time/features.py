@@ -33,7 +33,7 @@ class Features:
 
 
 def conv_space(space: bool) -> str:
-    return {False: '', True: ' '}[space]
+    return ' ' if space else ''
 
 
 FEATURES = Features()
