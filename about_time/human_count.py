@@ -35,12 +35,9 @@ def fn_human_count(space: bool, d1024: bool, iec: bool):
         return __human_count(val, unit, prec, space, divisor, spec)
 
     space = conv_space(space)
-    divisor, spec = {
-        (False, False): (1000, SI_1000_SPEC),
-        (True, False): (1024, SI_1024_SPEC),
-        (True, True): (1024, IEC_1024_SPEC),
-        (False, True): (1024, IEC_1024_SPEC),  # invalid combination, which just returns the above.
-    }[(d1024, iec)]
+    divisor, spec = 1024, IEC_1024_SPEC
+    if not iec:
+        divisor, spec = 1024 if d1024 else 1000, SI_1000_SPEC   
     return run
 
 
