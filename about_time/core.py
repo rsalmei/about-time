@@ -73,8 +73,10 @@ def about_time(func_or_it: Callable[..., T] | Iterable[T] | None = None, *args, 
 @contextmanager
 def _context_timing(timings, handle=None):
     timings[0] = time.perf_counter()
-    yield handle
-    timings[1] = time.perf_counter()
+    try:
+        yield handle
+    finally:
+        timings[1] = time.perf_counter()
 
 
 class Handle(object):

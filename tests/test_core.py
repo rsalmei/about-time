@@ -165,3 +165,50 @@ def test_handle_throughput_human():
     it_closure.count = 1
     h = HandleStats([1, 2], it_closure)
     assert h.throughput_human.value == 1
+
+
+@pytest.mark.parametrize('exception', [ValueError('failed'), KeyboardInterrupt()])
+def test_duration_context_manager_stops_on_exception(mock_timer, exception):
+    mock_timer.side_effect = 10.0, 12.0, 30.0, 40.0
+
+    with pytest.raises(type(exception)) as caught, about_time() as at:
+        raise exception
+
+    assert caught.value is exception
+    assert at.duration == 2.0
+    assert at.duration == 2.0
+    assert mock_timer.call_count == 2
+
+
+def test_duration_iterator_stops_on_exception(mock_timer):
+    mock_timer.side_effect = 10.0, 12.0, 30.0, 40.0
+    error = ValueError('source failed')
+
+    def source():
+        yield 'first'
+        raise error
+
+    at = about_time(source())
+    iterator = iter(at)
+    assert next(iterator) == 'first'
+    with pytest.raises(ValueError) as caught:
+        next(iterator)
+
+    assert caught.value is error
+    assert at.count == 1
+    assert at.duration == 2.0
+    assert at.duration == 2.0
+    assert mock_timer.call_count == 2
+
+
+def test_duration_iterator_stops_when_closed(mock_timer):
+    mock_timer.side_effect = 10.0, 12.0, 30.0, 40.0
+    at = about_time(range(2))
+    iterator = iter(at)
+    assert next(iterator) == 0
+    iterator.close()
+
+    assert at.count == 1
+    assert at.duration == 2.0
+    assert at.duration == 2.0
+    assert mock_timer.call_count == 2
